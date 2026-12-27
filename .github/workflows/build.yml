@@ -18,6 +18,12 @@ jobs:
           mkdir -p src
           unzip -o Zclient_MiAura_v12.zip -d src
 
+      - name: Fix Kotlin errors
+        run: |
+          sed -i '21d' src/app/src/main/java/com/retrivedmods/wclient/overlay/gui/classic/OverlayClickGUI.kt
+          sed -i 's|^import com.retrivedmods.wclient.game.Module$|import com.retrivedmods.wclient.game.InterceptablePacket\nimport com.retrivedmods.wclient.game.Module|' src/app/src/main/java/com/retrivedmods/wclient/game/module/misc/ChatBindModules.kt
+          sed -i 's|^    override fun onDisabled() = Unit$|    override fun onDisabled() = Unit\n\n    override fun beforePacketBound(interceptablePacket: InterceptablePacket) = Unit|' src/app/src/main/java/com/retrivedmods/wclient/game/module/misc/ChatBindModules.kt
+
       - name: Set up JDK 8
         id: jdk8
         uses: actions/setup-java@v4
