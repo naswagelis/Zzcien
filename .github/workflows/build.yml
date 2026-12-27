@@ -18,7 +18,15 @@ jobs:
           mkdir -p src
           unzip -o Zclient_MiAura_v12.zip -d src
 
+      - name: Set up JDK 8
+        id: jdk8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
       - name: Set up JDK 17
+        id: jdk17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -31,7 +39,8 @@ jobs:
         working-directory: src
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          ./gradlew assembleDebug --no-daemon \
+            -Porg.gradle.java.installations.paths="${{ steps.jdk8.outputs.path }},${{ steps.jdk17.outputs.path }}"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
